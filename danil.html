@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Payroll - Danil Khaerul Mustaffa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex flex-col">
+
+    <div class="max-w-6xl mx-auto my-8 p-6 bg-white shadow-2xl rounded-xl flex-grow">
+        
+        <div class="border-b pb-4 mb-6">
+            <h1 class="text-2xl font-bold text-blue-800"><i class="fas fa-file-invoice-dollar mr-2"></i>Kalkulator Lembur & Gaji</h1>
+            <p class="text-sm text-gray-500">Sesuai Peraturan PP No. 35 Tahun 2021</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-5 border-r pr-0 lg:pr-6 border-gray-200">
+                <h2 class="text-lg font-bold text-gray-700 border-l-4 border-blue-500 pl-3">Input Data</h2>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gaji Pokok</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 font-bold">Rp</span>
+                        <input type="number" id="gajiPokok" onchange="updateGrandTotal()" class="block w-full pl-10 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:outline-none" placeholder="Contoh: 5000000">
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+                    <label class="block text-xs font-bold text-gray-400 uppercase">Detail Lembur</label>
+                    <input type="date" id="tanggalLembur" class="block w-full py-1.5 px-2 border border-gray-300 rounded text-sm">
+                    <input type="text" id="catatanLembur" class="block w-full py-1.5 px-2 border border-gray-300 rounded text-sm" placeholder="Catatan kegiatan">
+                    
+                    <select id="jenisLembur" class="block w-full py-2 px-2 border border-gray-300 bg-white rounded text-sm">
+                        <option value="kerja">Hari Kerja</option>
+                        <option value="libur">Hari Libur</option>
+                    </select>
+
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 uppercase">Durasi (Angka Jam)</label>
+                        <input type="number" id="durasiJam" class="block w-full py-2 px-2 border border-gray-300 rounded text-sm font-bold text-blue-700" placeholder="Contoh: 3">
+                    </div>
+                </div>
+
+                <button onclick="hitungDanSimpan()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded shadow transition">
+                    <i class="fas fa-plus mr-1"></i> Simpan Ke Riwayat
+                </button>
+                
+                <div id="notif" class="hidden text-sm text-green-600 bg-green-50 p-2 rounded border border-green-200 text-center animate-pulse">
+                    Data berhasil disimpan!
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col h-full">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-gray-700 border-l-4 border-orange-500 pl-3">Riwayat Lembur</h2>
+                    <button onclick="hapusSemuaData()" class="text-xs text-red-500 hover:underline">Reset Semua</button>
+                </div>
+
+                <div class="overflow-x-auto bg-white border rounded-lg h-64 overflow-y-auto shadow-sm">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-50 border-b sticky top-0">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-bold text-gray-600 uppercase">Tanggal</th>
+                                <th class="px-4 py-3 text-left font-bold text-gray-600 uppercase">Catatan</th>
+                                <th class="px-4 py-3 text-center font-bold text-gray-600 uppercase">Durasi</th>
+                                <th class="px-4 py-3 text-right font-bold text-gray-600 uppercase">Nominal</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelRiwayat" class="divide-y divide-gray-200">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 bg-slate-800 text-white p-6 rounded-xl shadow-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase">Gaji Pokok</p>
+                            <p class="text-xl font-medium" id="displayGajiPokok">Rp 0</p>
+                        </div>
+                        <div class="md:border-l md:border-slate-600 md:pl-6">
+                            <p class="text-xs text-orange-400 font-bold uppercase">Lembur (+)</p>
+                            <p class="text-xl font-medium text-orange-300" id="displayTotalLembur">Rp 0</p>
+                        </div>
+                        <div class="md:border-l md:border-slate-600 md:pl-6">
+                            <p class="text-xs text-green-400 font-bold uppercase">Total Diterima</p>
+                            <p class="text-3xl font-bold text-green-400" id="displayGrandTotal">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full py-8 text-center">
+        <div class="max-w-6xl mx-auto border-t border-gray-300 pt-6 px-4">
+            <p class="text-sm text-gray-500 tracking-widest uppercase">Payroll Management System</p>
+            <p class="text-lg font-black text-slate-800 mt-2">
+                APLIKASI INI DIBUAT OLEH <span class="text-blue-600 uppercase">DANIL KHAERUL MUSTAFFA</span>
+            </p>
+            <p class="text-xs text-gray-400 mt-2 italic">Aplikasi penghitung upah lembur praktis dan akurat.</p>
+        </div>
+    </footer>
+
+    <script>
+        let riwayatLembur = JSON.parse(localStorage.getItem('riwayatLembur')) || [];
+        document.getElementById('tanggalLembur').valueAsDate = new Date();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            const savedGaji = localStorage.getItem('lastGaji');
+            if(savedGaji) document.getElementById('gajiPokok').value = savedGaji;
+            updateGrandTotal();
+        });
+
+        const formatRupiah = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+
+        function hitungDanSimpan() {
+            const gaji = parseFloat(document.getElementById('gajiPokok').value);
+            const durasi = parseFloat(document.getElementById('durasiJam').value);
+            const tanggal = document.getElementById('tanggalLembur').value;
+            const catatan = document.getElementById('catatanLembur').value || "-";
+            const jenis = document.getElementById('jenisLembur').value;
+
+            if (!gaji || !durasi) { alert("Silakan isi Gaji Pokok dan Durasi Jam!"); return; }
+            localStorage.setItem('lastGaji', gaji);
+
+            const upahPerJam = gaji / 173;
+            let nominal = 0;
+
+            if (jenis === 'kerja') {
+                nominal = (durasi > 1) ? (1.5 * upahPerJam) + ((durasi - 1) * 2 * upahPerJam) : durasi * 1.5 * upahPerJam;
+            } else {
+                let sisa = durasi;
+                let j2 = Math.min(sisa, 8); sisa -= j2;
+                let j3 = (sisa > 0) ? Math.min(sisa, 1) : 0; sisa -= j3;
+                let j4 = (sisa > 0) ? sisa : 0;
+                nominal = (j2 * 2 * upahPerJam) + (j3 * 3 * upahPerJam) + (j4 * 4 * upahPerJam);
+            }
+
+            riwayatLembur.push({ id: Date.now(), tanggal, catatan, durasi, nominal });
+            localStorage.setItem('riwayatLembur', JSON.stringify(riwayatLembur));
+            renderTable();
+            document.getElementById('durasiJam').value = '';
+            showNotif();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tabelRiwayat');
+            tbody.innerHTML = '';
+            let total = 0;
+
+            if (riwayatLembur.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-gray-400 italic">Belum ada data lembur yang dimasukkan.</td></tr>`;
+            } else {
+                riwayatLembur.sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal)).forEach(item => {
+                    total += item.nominal;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="px-4 py-3">${item.tanggal}</td>
+                            <td class="px-4 py-3">${item.catatan}</td>
+                            <td class="px-4 py-3 text-center font-bold text-blue-600">${item.durasi} Jam</td>
+                            <td class="px-4 py-3 text-right font-medium">${formatRupiah(item.nominal)}</td>
+                            <td class="px-4 py-3 text-center">
+                                <button onclick="hapusItem(${item.id})" class="text-red-400 hover:text-red-600"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            }
+            document.getElementById('displayTotalLembur').innerText = formatRupiah(total);
+            document.getElementById('displayTotalLembur').dataset.value = total;
+            updateGrandTotal();
+        }
+
+        function updateGrandTotal() {
+            const gaji = parseFloat(document.getElementById('gajiPokok').value) || 0;
+            const lembur = parseFloat(document.getElementById('displayTotalLembur').dataset.value) || 0;
+            document.getElementById('displayGajiPokok').innerText = formatRupiah(gaji);
+            document.getElementById('displayGrandTotal').innerText = formatRupiah(gaji + lembur);
+        }
+
+        function hapusItem(id) { if(confirm('Hapus data ini?')) { riwayatLembur = riwayatLembur.filter(i => i.id !== id); localStorage.setItem('riwayatLembur', JSON.stringify(riwayatLembur)); renderTable(); } }
+        function hapusSemuaData() { if(confirm('Kosongkan semua riwayat lembur?')) { riwayatLembur = []; localStorage.setItem('riwayatLembur', JSON.stringify(riwayatLembur)); renderTable(); } }
+        function showNotif() { const n = document.getElementById('notif'); n.classList.remove('hidden'); setTimeout(() => n.classList.add('hidden'), 2000); }
+    </script>
+</body>
+</html>
